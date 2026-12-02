@@ -7,14 +7,15 @@
 | Conserver Bash 3.2 et préparer Zsh avec un prompt Starship commun. | Une migration du shell de connexion peut intervenir séparément. Les fichiers communs utilisent des constructions compatibles avec les deux shells. |
 | Installer Git et pyenv via Homebrew et choisir Python par projet. Gérer Poetry manuellement avec les versions Python installées par pyenv. | L’installation et la configuration de Poetry relèvent des besoins de chaque projet. |
 | Utiliser l’agent 1Password pour SSH et une seule identité GitHub. | Le parcours reprend l’agent déjà configuré. L’identité et l’accès CLI restent configurés localement. |
-| Installer les applications courantes par défaut et rendre les outils de développement supplémentaires optionnels. | Le socle CLI et Python restent nécessaires au poste. iTerm2 et VS Code sont proposés dans le manifeste de développement. |
+| Installer les applications courantes par défaut et rendre les outils de développement supplémentaires optionnels. | Le socle CLI et Python restent nécessaires au poste. iTerm2 fait partie du socle. Blender, kDrive, Notion, Plaud, Slack et VS Code sont proposés dans le manifeste de développement. |
 | Déployer le profil dynamique iTerm2 avec intégration shell automatique, le sélectionner par défaut et désactiver la confirmation de `⌘Q`. | Le profil est versionné et hérite de l’apparence locale. iTerm2 charge son intégration dans les nouvelles sessions du profil. |
+| Déployer les raccourcis et préférences Rectangle exportés en JSON. | Chezmoi prépare l’import au premier déploiement et lors des changements du JSON. Rectangle utilise son mécanisme d’import au démarrage. |
 | Choisir VS Code comme éditeur et écarter le Vim historique. | Le terminal sélectionne `code --wait` quand la commande est disponible et qu’aucun éditeur n’est déjà défini. |
-| Reprendre les réglages Finder et Dock observés dans un script facultatif. | Les opérations sont limitées à quatre préférences utilisateur. Le profil Terminal Clear Dark reste local. |
+| Regrouper les réglages Finder, Dock, souris et clavier dans un script facultatif. | Le script affiche les écarts et applique les préférences utilisateur sur demande. Le profil Terminal Clear Dark reste local. |
 
 ## Personnalisations retenues
 
-Initialisation de Homebrew, raccourcis de navigation et de liste, fonction `mkd`, Git SSH et agent 1Password, barres de chemin et d’état du Finder, vue liste et masquage des applications récentes du Dock.
+Initialisation de Homebrew, raccourcis de navigation et de liste, fonction `mkd`, Git SSH et agent 1Password, barres de chemin et d’état du Finder, vue liste et masquage des applications récentes du Dock. Le script règle aussi la vitesse de déplacement de la souris à l’avant-dernier cran et la vitesse de répétition du clavier au maximum du curseur.
 
 ## Configurations écartées du déploiement
 

@@ -49,3 +49,10 @@ restart_if_changed Finder
 changed=false
 preference com.apple.dock show-recents 0 -bool false
 restart_if_changed Dock
+
+changed=false
+preference NSGlobalDomain com.apple.mouse.scaling 2.5 -float 2.5
+preference NSGlobalDomain KeyRepeat 2 -int 2
+if "$changed"; then
+    printf 'Sign out and back in if the mouse or keyboard settings do not update immediately.\n'
+fi

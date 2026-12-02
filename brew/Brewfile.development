@@ -1,2 +1,6 @@
-cask "iterm2"
+cask "blender"
+cask "kdrive"
+cask "notion"
+cask "plaud"
+cask "slack"
 cask "visual-studio-code"

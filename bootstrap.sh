@@ -64,7 +64,8 @@ fi
 
 if [ "$action" = install ]; then
     for manifest in "${manifests[@]}"; do
-        "$brew" bundle install --no-upgrade --file "$manifest"
+        printf 'Installing packages from %s\n' "$manifest"
+        "$brew" bundle install --verbose --no-upgrade --file "$manifest"
     done
 fi
 

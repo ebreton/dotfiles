@@ -1,0 +1,26 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+set -euo pipefail
+
+directory='{{ .chezmoi.destDir | replace "'" "'\"'\"'" }}/Library/Application Support/Rectangle'
+target="$directory/RectangleConfig.json"
+
+# Rectangle consumes this file and renames it when it starts.
+umask 077
+mkdir -p "$directory"
+temporary="$(mktemp "$directory/.dotfiles-rectangle.XXXXXX")"
+trap 'rm -f "$temporary"' EXIT
+cat > "$temporary" <<'RECTANGLE_CONFIG'
+{{- "\n" -}}
+{{ include (joinPath .chezmoi.sourceDir ".chezmoitemplates/RectangleConfig.json") | trimSuffix "\n" }}
+RECTANGLE_CONFIG
+
+if [ -L "$target" ] || ! cmp -s "$temporary" "$target"; then
+    # Link the completed file atomically without replacing a pending import.
+    if [ -e "$target" ] || [ -L "$target" ] || ! ln -h "$temporary" "$target"; then
+        printf 'Could not queue Rectangle settings. Review the existing import at %s.\n' "$target" >&2
+        exit 1
+    fi
+fi
+printf 'Rectangle settings queued. Open or reopen Rectangle to import them.\n'
+{{ end -}}

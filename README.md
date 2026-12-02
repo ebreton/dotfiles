@@ -2,60 +2,93 @@
 
 Ce dépôt public aide à configurer un Mac neuf ou un poste macOS existant avec Homebrew et chezmoi. Il fournit des réglages pour Bash et Zsh et un prompt Starship commun. Le shell de connexion déjà choisi sur le Mac est conservé.
 
-| Emplacement | Rôle |
-| --- | --- |
-| `home/` | Sources chezmoi, sélectionnées par `.chezmoiroot` |
-| `Brewfile` | Socle CLI et applications courantes |
-| `brew/Brewfile.development` | Outils de développement facultatifs, dont iTerm2 et VS Code |
-| `bootstrap.sh` | Prévisualisation, installation et déploiement |
-| `scripts/` | Diagnostic et préférences macOS facultatives |
-| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Décisions, arbitrages et état des vérifications |
+## Prérequis
 
-Le répertoire `.audit/` est privé et ignoré par Git.
+- Un Mac connecté à Internet et l’application **Terminal**.
+- Les outils en ligne de commande Apple, qui fournissent le Git système pour le premier clonage.
+- Homebrew, chargé dans le terminal courant. L’étape 1 explique comment le préparer.
+- Un dossier disponible pour le checkout, par exemple `$HOME/code/dotfiles`. Pour un checkout existant, ouvrez son dossier directement.
 
-## Configurer votre Mac
+Le clonage initial du dépôt public se fait en HTTPS, sans compte GitHub ni clé SSH. Le compte et la clé servent au passage à SSH après l’installation.
 
-### Outils Apple et Homebrew
+## 1. Préparer le Mac
 
-Ouvrez l’application Terminal. Vérifiez les outils Apple avec `xcode-select -p`. S’ils sont absents, lancez `xcode-select --install` et attendez la fin de l’installation. Si Homebrew est absent, suivez la procédure officielle. [Homebrew](https://brew.sh/)
+Vérifiez les outils Apple avec `xcode-select -p`. S’ils sont absents, lancez la commande suivante et attendez la fin de l’installation.
 
 ```bash
-# Apple Silicon
-eval "$(/opt/homebrew/bin/brew shellenv bash)"
-# Sur Mac Intel, utiliser /usr/local/bin/brew.
-brew install git chezmoi
-git --version
-command -v git
+xcode-select --install
 ```
 
-### Accès au dépôt public et clonage SSH
+Installez Homebrew si nécessaire, puis exécutez la commande `shellenv` indiquée par son installateur. Le bootstrap installe Git Homebrew et chezmoi. [Installation officielle de Homebrew](https://brew.sh/)
 
-Vous pouvez lire le dépôt dans un navigateur sans compte ni invitation. Pour le cloner en SSH, utilisez votre propre compte GitHub et une clé publique enregistrée sur ce compte. L’accès à des dépôts d’organisation se demande séparément.
-
-- Avec 1Password, installez au besoin `brew install --cask 1password`, ouvrez votre coffre et activez l’agent SSH. Fusionnez ses réglages avec votre éventuel `~/.ssh/config`. [Guide 1Password pour SSH](https://developer.1password.com/docs/ssh/get-started/)
-- Avec l’agent OpenSSH, utilisez une clé existante ou créez-en une et ajoutez sa partie publique à votre compte. [Configuration SSH dans GitHub](https://docs.github.com/fr/authentication/connecting-to-github-with-ssh)
-- Au premier accès, vérifiez l’empreinte du serveur. `ssh -T git@github.com` doit afficher votre nom d’utilisateur GitHub. GitHub utilise normalement le code de sortie 1 pour ce test réussi. [Empreintes SSH officielles](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints)
+## 2. Cloner le dépôt
 
 ```bash
 mkdir -p "$HOME/code"
-git clone git@github.com:ebreton/dotfiles.git "$HOME/code/dotfiles"
+git clone https://github.com/ebreton/dotfiles.git "$HOME/code/dotfiles"
 cd "$HOME/code/dotfiles"
 ```
 
-Le chemin est un exemple. Vous pouvez utiliser un autre dossier ou reprendre un checkout existant après avoir vérifié sa branche et son remote avec `git status -sb` et `git remote -v`.
+## 3. Choisir les applications et appliquer les réglages
 
-### Installation et déploiement
+La première installation peut prendre du temps. Le bootstrap affiche le manifeste traité et les détails transmis par Homebrew. Certains téléchargements et installateurs peuvent rester silencieux pendant leur exécution.
+
+Sur un compte administrateur, vous pouvez saisir votre mot de passe à l’avance en exécutant `sudo -v` dans le même Terminal, juste avant `./bootstrap.sh install`. Cette authentification expire et certains installateurs peuvent encore demander une confirmation. Lancez le bootstrap avec votre compte habituel.
 
 ```bash
 ./bootstrap.sh plan
+sudo -v
 ./bootstrap.sh install
 ./bootstrap.sh plan
+```
+
+Pour inclure **Blender, kDrive, Notion, Plaud, Slack et VS Code**, ajoutez `--development` au premier `plan` et à `install`. Le [Brewfile](Brewfile) liste les applications du socle, dont iTerm2.
+
+Le bootstrap associe chezmoi au checkout courant. Si vous utilisez déjà chezmoi avec un autre dépôt, examinez sa configuration avec `chezmoi edit-config` avant de modifier `sourceDir`. Relisez le plan avant `apply`, surtout si vous avez déjà des dotfiles personnalisés.
+
+Après avoir relu le second plan, appliquez les réglages.
+
+```bash
 ./bootstrap.sh apply
 ```
 
-Pour ajouter iTerm2 et VS Code, utilisez `./bootstrap.sh plan --development` et `./bootstrap.sh install --development` aux étapes de sélection et d’installation. Consultez le [Brewfile](Brewfile) pour connaître les applications du parcours standard. L’installation conserve les paquets présents et ne force pas leur mise à niveau. L’accès aux services, les licences et les autorisations macOS se règlent dans les applications concernées.
+### Choisir Bash comme shell de connexion
 
-Le bootstrap associe chezmoi au checkout courant. Si vous utilisez déjà chezmoi avec un autre dépôt, examinez sa configuration avec `chezmoi edit-config` avant de modifier `sourceDir`. Relisez le second plan avant `apply`, surtout si vous avez déjà des dotfiles personnalisés.
+Le bootstrap conserve le shell du compte. Pour utiliser Bash par défaut dans le profil iTerm2 **Dotfiles**, exécutez cette commande depuis le compte à configurer.
+
+```bash
+chsh -s /bin/bash
+```
+
+Ouvrez une nouvelle fenêtre iTerm2 avec le profil **Dotfiles**. `echo "$SHELL"` doit afficher `/bin/bash`.
+
+## 4. Vérifier l’installation
+
+```bash
+./scripts/diagnose.sh
+chezmoi verify
+```
+
+- [ ] Les applications choisies s’ouvrent.
+- [ ] Le diagnostic indique le checkout attendu comme source chezmoi.
+- [ ] `chezmoi verify` réussit. En cas d’écart, examinez `chezmoi diff` avant de réappliquer.
+
+## Après l’installation
+
+### Passer à SSH après l’installation
+
+Une fois l’environnement installé, configurez SSH avec votre propre compte GitHub. Enregistrez la clé publique sur ce compte. L’accès à des dépôts d’organisation se demande séparément.
+
+- Avec 1Password, installez au besoin `brew install 1password`, ouvrez votre coffre et activez l’agent SSH. Fusionnez ses réglages avec votre éventuel `~/.ssh/config`. [Guide 1Password pour SSH](https://developer.1password.com/docs/ssh/get-started/)
+- Avec l’agent OpenSSH, utilisez une clé existante ou créez-en une et ajoutez sa partie publique à votre compte. [Configuration SSH dans GitHub](https://docs.github.com/fr/authentication/connecting-to-github-with-ssh)
+- Au premier accès, vérifiez l’empreinte du serveur. `ssh -T git@github.com` doit afficher votre nom d’utilisateur GitHub. GitHub utilise normalement le code de sortie 1 pour ce test réussi. [Empreintes SSH officielles](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints)
+
+Après avoir vérifié que la connexion SSH affiche votre compte GitHub, lancez ces commandes depuis le dossier du dépôt.
+
+```bash
+git remote set-url origin git@github.com:ebreton/dotfiles.git
+git remote -v
+```
 
 Si vous créez des commits, définissez votre propre identité Git avec `git config --global user.name 'Prénom Nom'` et `git config --global user.email 'adresse GitHub ou noreply'`. Pour utiliser GitHub CLI, vous pouvez vous connecter séparément avec `gh auth login --hostname github.com --git-protocol ssh --web --skip-ssh-key`. Le bootstrap configure le protocole Git de gh pour GitHub.
 
@@ -70,6 +103,12 @@ Chezmoi déploie le profil iTerm2 **Dotfiles** dans `~/Library/Application Suppo
 Si iTerm2 est ouvert au moment du changement, termine tes sessions, quitte iTerm2, puis exécute `./scripts/iterm2-preferences.sh` depuis Terminal. Rouvre iTerm2 pour utiliser les nouveaux réglages. [Préférences iTerm2](https://iterm2.com/documentation-preferences-general.html)
 
 Pour faire évoluer ce profil, modifier [son JSON](home/private_Library/private_Application%20Support/iTerm2/DynamicProfiles/dotfiles.json) en conservant son `Guid`, puis appliquer les dotfiles. iTerm2 recharge le fichier automatiquement. Le profil distingue les couleurs des modes clair et sombre. iTerm2 peut aussi réécrire le JSON lorsque tu modifies le profil dans son interface. `./scripts/diagnose.sh` compare alors le fichier local à la version du dépôt et indique comment afficher les écarts avant de relancer un déploiement. Les préfixes `private_` dans les sources chezmoi donnent à `~/Library` et à `~/Library/Application Support` les permissions `0700`.
+
+### Raccourcis Rectangle
+
+Lors de `./bootstrap.sh apply`, chezmoi prépare le profil Rectangle du dépôt. Ouvrez ou relancez Rectangle pour importer les raccourcis et les préférences. Si macOS vous le demande, accordez à Rectangle l’accès dans **Réglages Système → Confidentialité et sécurité → Accessibilité**.
+
+Rectangle importe `~/Library/Application Support/Rectangle/RectangleConfig.json` au démarrage puis le renomme. Chezmoi prépare cet import au premier déploiement et à chaque modification du profil versionné. Si un autre import est déjà en attente, il faut le traiter avant de relancer l’application des dotfiles. Pour transférer un autre profil à la main, utilisez les boutons d’export et d’import sous **Rectangle → Settings → App Settings**. [Documentation Rectangle](https://github.com/rxhanson/Rectangle#import--export-json-config)
 
 ### Python
 
@@ -86,21 +125,19 @@ python --version
 
 Les deux shells chargent les shims pyenv. Si un projet utilise Poetry, gérer son installation et sa configuration manuellement avec la version Python sélectionnée par pyenv. Starship affiche le virtualenv lorsqu’il est activé.
 
-### Préférences macOS et validation
+### Préférences macOS facultatives
 
 ```bash
 ./scripts/macos-preferences.sh --preview
 # À exécuter seulement si les réglages proposés sont souhaités.
 ./scripts/macos-preferences.sh --apply
-
-./scripts/diagnose.sh
-chezmoi managed
-chezmoi diff
-chezmoi verify
-gh config get git_protocol --host github.com
 ```
 
 `--preview` lit les valeurs actuelles et signale celles qui changeraient. `--apply` écrit les écarts, relit chaque valeur modifiée et redémarre le Finder ou le Dock si ses réglages ont changé.
+
+Le script règle aussi la **vitesse de déplacement de la souris** à l’avant-dernier cran (`2.5`). Si le pointeur ne réagit pas immédiatement, fermez votre session puis reconnectez-vous. Vérifiez le curseur dans **Réglages Système → Souris** avec la souris connectée. [Valeurs du curseur](https://macos-defaults.com/mouse/scaling.html)
+
+Dans **Réglages Système → Clavier**, le script règle la **vitesse de répétition des touches** au maximum du curseur (`KeyRepeat=2`). Le délai avant la première répétition reste à votre convenance. Si nécessaire, fermez puis rouvrez votre session. [Réglages clavier Apple](https://support.apple.com/fr-fr/guide/mac-help/mchl0311bdb4/mac)
 
 La vue liste est la préférence générale du Finder. Si un dossier conserve une autre vue, ouvre ses options de présentation avec `⌘J` et vérifie le réglage « Toujours ouvrir en ». [Guide Apple du Finder](https://support.apple.com/fr-fr/guide/mac-help/mchldaafb302/mac)
 
